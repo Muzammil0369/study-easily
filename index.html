@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ICT Study Studio · BS Zoology</title>
+<style>
+:root{--bg:#f1f5f0;--paper:#fff;--ink:#20352e;--muted:#52685f;--line:#d5e1d8;--accent:#176b55;--soft:#e4f3e9;--warm:#fff1df}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #4e9f88;outline-offset:2px}.shell{max-width:1260px;margin:auto;padding:22px}header,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:20px}.brand{display:flex;align-items:center;gap:12px}.logo{background:var(--accent);color:white;border-radius:15px;padding:12px;font-weight:800}h1{font-size:21px;margin:0}.muted,small{color:var(--muted)}.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px}aside,main{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 24px #183b2910}aside{padding:14px;position:sticky;top:12px;height:calc(100vh - 100px);overflow:auto}main{padding:clamp(18px,4vw,40px);min-height:75vh;min-width:0}h2{font-size:clamp(28px,4vw,42px);line-height:1.2;letter-spacing:-.035em;margin:8px 0 14px}h3{line-height:1.3;margin:12px 0 8px}p{margin:8px 0 14px}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);font-weight:800}.btn,.nav{border:1px solid var(--line);border-radius:10px;padding:9px 14px;background:var(--accent);color:white;font-weight:700}.alt,.nav{background:var(--soft);color:var(--accent)}.nav{display:block;width:100%;text-align:left;background:transparent;border:0;padding:8px;font-size:14px;font-weight:500}.nav:hover,.nav.active{background:var(--soft)}input[type=search],textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);padding:10px}textarea{min-height:105px;resize:vertical}.card,.call,.question{border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}.call{background:var(--soft);border-left:4px solid var(--accent)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}.tile{background:white;color:var(--ink);border:1px solid var(--line);border-radius:13px;padding:14px;text-align:left}.tile:hover{border-color:var(--accent)}.tile b{display:block}.option{display:flex;align-items:baseline;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px;margin:8px 0;cursor:pointer}.option:has(input:checked){background:var(--soft)}input[type=radio]{accent-color:var(--accent)}.feedback{background:var(--soft);border-radius:10px;padding:12px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}.bad{background:var(--warm)}.foot{border-top:1px solid var(--line);margin-top:20px;padding-top:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}.track{height:8px;border-radius:10px;background:var(--line);overflow:hidden;width:170px}.track i{display:block;height:100%;background:var(--accent)}details{margin:12px 0}summary{cursor:pointer;font-weight:700}footer{text-align:center;color:var(--muted);font-size:13px;padding:18px}dialog{width:min(500px,95vw);border:1px solid var(--line);border-radius:18px;padding:22px;color:var(--ink)}dialog::backdrop{background:#142b2080}.topic-diagram{margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:14px;background:#f8fbf8;overflow-x:auto}.topic-diagram .mermaid{margin:0}.diagram-fallback{display:none;padding:12px}.diagram-fallback{display:none;padding:12px}
+.key-status{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px;background:#bbb}
+.key-status.ok{background:#176b55}
+.key-row{display:flex;align-items:center;gap:8px}
+.key-btn{font-size:13px;padding:6px 11px;border-radius:8px}
+.key-btn.has-key{background:var(--soft);color:var(--accent);border:1px solid var(--accent)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}@media(max-width:800px){.shell{padding:10px}.layout{grid-template-columns:1fr}aside{position:static;height:auto;max-height:210px}.grid{grid-template-columns:1fr}.topic-diagram{padding:6px}}
+</style></head><body><div class="shell">
+<header><div class="brand"><div class="logo">ICT</div><div><h1>ICT Study Studio</h1><small>BS Zoology · Beginner revision</small></div></div><div><small id="progress"></small><div class="track"><i id="bar"></i></div><button class="btn alt key-btn" id="keyBtn" type="button"><span class="key-status" id="keyDot"></span>API Key</button></div></header>
+<div class="layout"><aside><div class="eyebrow">Study path</div><input type="search" id="search" placeholder="Find a chapter"><nav id="nav"></nav></aside><main id="main"></main></div>
+<dialog id="keyDialog">
+  <h3 style="margin-top:0">Gemini API Key</h3>
+  <p class="muted" style="font-size:14px">Paste a Gemini API key (starts with AIza...) to enable AI feedback. It is stored only in this browser and is never sent anywhere except Google's Gemini endpoint.</p>
+  <input type="password" id="keyInput" placeholder="AIza..." autocomplete="off" style="margin:8px 0 6px">
+  <small class="muted" id="keyHint">Get a free key at aistudio.google.com/apikey</small>
+  <div class="row" style="justify-content:flex-end;margin-top:16px">
+    <button class="btn alt" id="keyClearBtn" type="button">Remove key</button>
+    <button class="btn alt" id="keyCancelBtn" type="button">Cancel</button>
+    <button class="btn" id="keySaveBtn" type="button">Save key</button>
+  </div>
+</dialog>
+<footer>Progress saves in this browser when local storage is available. Gemini feedback needs internet access.</footer></div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+// Keys are embedded here for this self-contained, private learning copy.
+const EMBEDDED_GEMINI_API_KEYS = [];
+const KEY_STORAGE = "ictStudioGeminiKey";
+function getStoredKey(){try{return localStorage.getItem(KEY_STORAGE)||""}catch(e){return ""}}
+function setStoredKey(v){try{if(v)localStorage.setItem(KEY_STORAGE,v);else localStorage.removeItem(KEY_STORAGE)}catch(e){}}
+function allApiKeys(){const k=getStoredKey();return (k?[k]:[]).concat(EMBEDDED_GEMINI_API_KEYS||[]).filter((x,i,a)=>x&&a.indexOf(x)===i)}
+function updateKeyUI(){
+  const has=!!getStoredKey();
+  const dot=document.getElementById("keyDot"),btn=document.getElementById("keyBtn");
+  if(dot)dot.className="key-status"+(has?" ok":"");
+  if(btn)btn.classList.toggle("has-key",has);
+}
+const PREFERRED_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
+// Each quiz item contains question, correct answer, three alternatives, explanation.
+const chapters = [
+{n:1,t:"Introduction to Computers and ICT",s:["A computer accepts input, processes data using instructions, produces output and stores results. Hardware is physical equipment. Software is the programs.","Speed and repeated work make computers useful. Accuracy depends on input and instructions. GIGO means Garbage In, Garbage Out.","The five-generation teaching model associates vacuum tubes, transistors, integrated circuits, microprocessors and AI-oriented developments with successive generations. Babbage designed the Analytical Engine.","ICT includes tools for creating, processing, storing and communicating information."],e:"A zoology student enters fish lengths, calculates their mean, displays it and saves the spreadsheet.",q:[
+["Which is hardware?","Keyboard","Web browser","Word processor","Operating system","A keyboard is physical equipment."],
+["What does GIGO mean?","Incorrect input can give incorrect output","All calculations are perfect","Computers need no instructions","Files never change","Wrong input can spoil the result."],
+["Which technology defines the fourth generation in the usual model?","Microprocessor","Vacuum tube","Transistor","Integrated circuit","Microprocessors characterize the fourth generation."],
+["Which action is processing?","Calculating the mean","Typing lengths","Showing the result","Saving the file","Processing transforms input into results."]],w:["Explain input, processing, output and storage with a zoology example.","Describe two strengths and two limitations of computers."]},
+{n:2,t:"Data and Information",s:["Data are raw observations. Information is data organized to give meaning.","Qualitative data describe qualities such as colour. Quantitative data measure or count. Data may also be text, images, audio and video.","Processing involves collecting, preparing, processing and presenting data. Good information is accurate, relevant and timely.","Computers represent data in binary. A bit is one binary digit. Eight bits make one byte."],e:"Individual frog lengths are data. Their average in centimetres is information.",q:[
+["Which is information?","Average frog length is 13 cm","12, 15, 11, 14","An unlabelled list","A random number","The average summarizes data with context."],
+["Which is quantitative?","Number of eggs","Feather colour","Species name","Habitat description","A count is quantitative."],
+["How many bits make a byte?","8","2","10","100","A byte has eight bits."],
+["Which quality means available when needed?","Timeliness","Colour","File size","Alphabetical order","Timely information arrives when needed."]],w:["Compare data and information with an example.","Describe the data processing cycle and two qualities of good information."]},
+{n:3,t:"Input and Output Devices",s:["Input devices enter data: keyboards enter text, microphones capture sound and scanners capture images.","Output devices present results: monitors display images, printers produce hard copy and speakers produce sound. Screen output is soft copy.","A touchscreen both displays information and accepts touch. Ergonomics concerns comfortable equipment and working posture."],e:"A microscope camera captures an image, a monitor displays it and a printer produces a paper copy.",q:[
+["Which inputs sound?","Microphone","Speaker","Printer","Projector","A microphone captures sound."],
+["Which is hard copy?","Printed chart","Screen chart","Speaker audio","Digital photo","Hard copy is physical printed output."],
+["Which provides input and output?","Touchscreen","Basic keyboard","Speaker","Projector","It accepts touch and displays images."],
+["What does ergonomics address?","Comfortable working conditions","Number bases","Software licences","File size","Ergonomics concerns people and their work environment."]],w:["Give three input and three output devices with uses.","Explain why a touchscreen is both input and output."]},
+{n:4,t:"Computer Storage Devices",s:["RAM holds working data while programs run and usually loses it when power is off. Secondary storage retains files. ROM commonly holds persistent instructions.","A byte has eight bits. Decimal kilobytes contain 1,000 bytes. A kibibyte contains 1,024 bytes. Check the convention used in class.","HDDs use magnetic spinning disks. SSDs use flash memory and have no moving parts. Optical discs are read using light."],e:"A student edits observations in RAM and saves the document to an SSD.",q:[
+["Which usually loses contents when power is off?","RAM","SSD","HDD","USB flash drive","RAM is volatile working memory."],
+["Which uses spinning magnetic disks?","HDD","SSD","RAM","USB flash drive","HDDs store data on magnetic platters."],
+["How many bits make a byte?","8","2","10","1,024","One byte contains eight bits."],
+["Which commonly uses flash memory?","SSD","Magnetic tape","DVD","HDD","SSDs commonly use flash."]],w:["Compare RAM and secondary storage.","Compare HDD and SSD and explain bits and bytes."]},
+{n:5,t:"CPU and Motherboard",s:["In the classic von Neumann design, instructions and data share memory. The CPU fetches, decodes and executes instructions.","The control unit coordinates execution. The arithmetic logic unit performs arithmetic and logical operations. Registers are small, fast storage locations inside the CPU.","Cache is fast memory close to the CPU. The motherboard connects components. Buses carry data, addresses and control signals."],e:"When a student calculates an average, the CPU fetches instructions and the ALU performs arithmetic.",q:[
+["Which performs arithmetic?","ALU","Control unit","Monitor","Printer","The arithmetic logic unit handles arithmetic."],
+["What follows fetch?","Decode","Print","Save","Shut down","Decode interprets the instruction."],
+["Which is smallest and typically fastest?","Register","RAM","SSD","HDD","Registers are very fast CPU storage."],
+["What is the motherboard?","Main circuit board connecting components","A text file","A software editor","A byte","The motherboard connects hardware components."]],w:["Explain fetch, decode and execute.","Describe the roles of CPU, RAM and motherboard."]},
+{n:6,t:"Types of Computers",s:["Digital computers use discrete values, usually binary. Analog computers work with continuous quantities. Hybrid systems combine features of both.","General-purpose computers perform many tasks. Special-purpose computers are designed for a particular task.","Supercomputers handle demanding scientific calculations. Mainframes handle large transaction workloads. Personal computers serve individual users."],e:"A research team may use a supercomputer for a large simulation and a laptop for writing a report.",q:[
+["Which works with continuous quantities?","Analog","Digital","Standard desktop","Digital calculator","Analog systems represent continuous quantities."],
+["Which is special-purpose?","Washing machine controller","General laptop","Desktop PC","General tablet","The controller has a specific task."],
+["Which suits huge scientific simulations?","Supercomputer","Basic calculator","Mouse","Printer","Supercomputers handle demanding calculations."],
+["Which often handles large banking workloads?","Mainframe","Mouse","Thermometer","Projector","Mainframes support large transaction workloads."]],w:["Compare analog, digital and hybrid computers.","Explain general-purpose and special-purpose computers."]},
+{n:7,t:"Applications of Computers and ICT",s:["Learning management systems organize lessons and assignments. E-commerce is buying and selling online. B2C means business to consumer, B2B business to business and C2C consumer to consumer.","Electronic health records store patient information digitally. Telemedicine supports remote care. FinTech applies technology to financial services.","E-governance uses ICT to deliver public services. CAD supports computer-aided design and CAM supports computer-aided manufacturing."],e:"A zoology class uses an LMS to submit a field report and digital libraries to find articles.",q:[
+["What does an LMS organize?","Course materials and assignments","Banknotes","CPU registers","Manufacturing parts","An LMS supports teaching and learning."],
+["A business sells to an individual. Which type?","B2C","B2B","C2C","G2G","B2C means business to consumer."],
+["What is telemedicine?","Remote healthcare","Building design","Online retail","Paper filing","Telemedicine supports healthcare at a distance."],
+["What does CAD support?","Computer-aided design","Account delivery","Assessment data","Cash deposits","CAD stands for computer-aided design."]],w:["Describe three uses of ICT in education and health.","Explain B2C, B2B and C2C with examples."]},
+{n:8,t:"Computer Software",s:["System software manages the computer. Application software helps users write reports or edit images.","An operating system manages hardware and programs. A driver helps it communicate with a device. Utilities perform maintenance tasks.","A licence describes permitted use. Open-source software permits access to source code under its licence. Freeware can have restrictions."],e:"A word processor writes a zoology report. The OS and printer driver help print it.",q:[
+["Which is application software?","Word processor","Operating system","Printer driver","Device firmware","A word processor helps users write."],
+["What does a driver do?","Helps the OS communicate with hardware","Writes reports","Creates every website","Measures animals","Drivers support particular hardware."],
+["What does a licence describe?","Permitted software use","Screen size","CPU speed","Exam grades","A licence sets terms for use."],
+["Can freeware have restrictions?","Yes","No, always public domain","No, always open source","Only when paid","No-cost software may still have restrictions."]],w:["Compare system and application software.","Explain operating systems, drivers and utilities."]},
+{n:9,t:"Operating System and Its Basic Functions",s:["An operating system is system software that manages hardware and provides services to applications and users.","An OS manages processes, memory, files and devices. It provides a user interface and manages resources.","A GUI uses windows, icons and menus. A CLI accepts typed commands. A real-time OS aims to meet timing deadlines."],e:"When a student opens a spreadsheet and browser, the OS allocates memory and schedules their work.",q:[
+["Which is an operating system?","Windows","Spreadsheet document","Photo","Printed report","Windows is system software."],
+["Which function allocates working space?","Memory management","Printing a bibliography","Writing a lesson","Drawing a chart","Memory management tracks and allocates memory."],
+["What does a GUI use?","Icons and menus","Only typed commands","Only audio","Only punched cards","A GUI presents graphical controls."],
+["What is multitasking?","Managing several tasks over time","Using one file forever","Printing without hardware","Using no memory","The OS schedules work among tasks."]],w:["Explain four functions of an OS.","Compare CLI and GUI with examples."]},
+{n:10,t:"Introduction to Networking",s:["A network connects devices to exchange data and share resources. Communication involves a sender, receiver, message, medium and agreed rules.","A LAN covers a local area. A WAN spans a wider area. A switch connects devices within a local network. A router connects networks.","A star topology connects devices to a central point. A bus uses a shared backbone. A protocol is a rule set for communication."],e:"Computers in a zoology lab can share a printer over a LAN.",q:[
+["Which network covers a single lab?","LAN","WAN","Global network","Whole-country network","A LAN covers a local area."],
+["What does a router connect?","Networks","Keyboard keys","Printed pages","CPU registers","Routers forward traffic between networks."],
+["Which topology has a central point?","Star","Bus","Ring","Unconnected devices","A star links devices to a central point."],
+["What is a protocol?","A communication rule set","Screen size","Printed output","Storage unit","Protocols define how devices communicate."]],w:["Compare LAN and WAN.","Explain a star topology and the roles of a switch and router."]},
+{n:11,t:"Databases and Relational Systems",s:["A database is an organized collection of related data. A DBMS is software used to manage and query databases.","A relational database organizes data in tables. A row is a record and a column is an attribute. A primary key identifies a row. A foreign key references a key in another table.","SQL works with relational data. SELECT retrieves rows, INSERT adds rows, UPDATE changes rows and DELETE removes rows."],e:"An Animals table can contain AnimalID, Species and Mass. AnimalID can identify each specimen.",q:[
+["What is a table row?","Record","Column name","Database program","File extension","A row contains one record."],
+["What uniquely identifies a row?","Primary key","Repeated value","Table colour","Chart title","A primary key identifies records."],
+["Which SQL command retrieves rows?","SELECT","INSERT","UPDATE","DELETE","SELECT retrieves data."],
+["What does a foreign key do?","References a key in another table","Always stores a photo","Replaces every column","Prints a report","Foreign keys represent relationships."]],w:["Explain table, record, field and primary key using an Animals table.","Compare SELECT, INSERT and UPDATE."]},
+{n:12,t:"Internet Applications: WWW and Email",s:["The internet is a worldwide network of networks. The web is a collection of linked pages accessed using the internet. A browser displays pages.","A web page is one document. A website groups related pages. A URL identifies a resource address. A search engine helps find pages.","Email sends digital messages. To names a main recipient, Cc copies others and Bcc hides copied recipients from other recipients. An attachment is a file sent with the message."],e:"A student searches for a species name, opens a research page and emails a report to a lecturer.",q:[
+["Which is a browser?","Chrome","Species name","Spreadsheet row","Printer","Chrome is browser software."],
+["What is a website?","A collection of related pages","One keyboard key","Memory unit","CPU instruction","A website groups related pages."],
+["What is an attachment?","A file included with a message","Subject line","Recipient name","Browser tab","Attachments are files sent with email."],
+["Which field hides copied recipients?","Bcc","To","Cc","Subject","Bcc keeps copied recipients from appearing to others."]],w:["Explain the difference between the internet and the web.","Describe the main parts of a clear email."]},
+{n:14,t:"Number Systems and Conversions",s:["Decimal uses base 10 and digits 0–9. Binary uses base 2 and digits 0 and 1. Octal uses base 8. Hexadecimal uses base 16, with A–F representing 10–15.","To convert to decimal, multiply each digit by its place value and add. Binary place values from right to left are 1, 2, 4, 8 and so on. Binary 1011 equals 8 + 0 + 2 + 1 = 11.","To convert a whole decimal number, divide repeatedly by the target base and read remainders in reverse order. Group binary digits in threes for octal and fours for hexadecimal."],e:"Decimal 10 is binary 1010 because 8 + 2 = 10.",q:[
+["What is binary 101 in decimal?","5","4","6","7","4 + 0 + 1 = 5."],
+["What is decimal 6 in binary?","110","101","111","100","6 equals 4 + 2."],
+["Which is a hexadecimal digit?","F","G","Z","H","Hexadecimal uses 0–9 and A–F."],
+["How many binary digits form one hex group?","4","2","3","8","Four binary digits represent one hex digit."]],w:["Convert binary 1101 to decimal showing place values.","Convert decimal 25 to binary using repeated division."]},
+{n:15,t:"ICT Components, Scope and Emerging Technologies",s:["ICT includes hardware, software, data, networks and people. Hardware provides equipment, software provides instructions and networks carry information.","ICT supports education, research, business, healthcare, government and media.","AI systems can recognize patterns. IoT connects physical devices that collect or exchange data. Cloud computing provides computing resources over a network."],e:"A connected sensor records habitat temperature and sends readings to a dashboard.",q:[
+["What does IoT describe?","Connected physical devices exchanging data","Printed dictionary","Paper folder","CPU register","IoT includes connected physical devices."],
+["What is cloud computing?","Computing resources provided over a network","Weather forecasting only","Printer paper","Number base","Cloud services offer resources over a network."],
+["Which is an ICT component?","Data","Only a desk","Only a chair","Paper clip","Data is an ICT component."],
+["Which example uses AI?","Recognizing patterns in images","Blank notebook","Printed timetable","Unplugged keyboard","Pattern recognition is a common AI task."]],w:["Explain five components of ICT.","Compare AI, IoT and cloud computing using zoology examples."]},
+{n:16,t:"ICT Productivity Tools",s:["A file is a named collection of data. A folder organizes files. Clear names help you find work.","A word processor creates documents. A spreadsheet organizes cells and calculates formulas. Presentation software creates slides.","Search engines help locate pages. Specific keywords focus results. Cloud storage makes files available through online services. Clear subjects and polite language help in email."],e:"A student records specimen masses in a spreadsheet, writes a report and prepares slides.",q:[
+["Which calculates a column average?","Spreadsheet","Presentation slide","Audio player","Folder","Spreadsheets support formulas."],
+["What does a folder do?","Organizes files","Calculates formulas","Plays video","Replaces the OS","Folders contain and organize files."],
+["Which search is most specific?","Frog metamorphosis stages","Things","Science stuff","Animals","Specific keywords focus results."],
+["What makes an email subject useful?","It describes the message","It is blank","It contains random punctuation","It hides the topic","A clear subject helps the recipient."]],w:["Compare word processors, spreadsheets and presentation software.","Explain how you would organize files for a zoology project."]},
+{n:17,t:"ICT in Daily Life",s:["An LMS provides course materials, assignments and quizzes. Online libraries help students find publications. Video lessons can be reviewed at a convenient pace.","Digital records help health professionals organize information. Telemedicine supports remote consultations. Fitness trackers can record steps.","Digital payment services support electronic transactions. Online shops let buyers browse products and order. Access depends on connectivity and available equipment."],e:"A student watches a recorded lecture, submits an assignment and checks a payment receipt online.",q:[
+["Which is educational ICT?","Submitting an assignment in an LMS","Handwritten page alone","Paper noticeboard alone","Printed blank form","An LMS supports digital coursework."],
+["Which is telemedicine?","Remote doctor consultation","Printed timetable","Shop window","Paper notebook","Telemedicine supports healthcare at a distance."],
+["What can digital payments do?","Transfer money electronically","Measure a specimen directly","Replace every teacher","Print every book","Digital payments support electronic transactions."],
+["Which is a benefit of recorded lessons?","Reviewing them at a convenient time","Guaranteed internet for everyone","No need to study","Automatic passing grades","Recordings can be revisited."]],w:["Explain ICT uses in education and health.","Describe benefits and limitations of online shopping or digital payments."]},
+{n:18,t:"Digital Citizenship and Social Media",s:["Digital citizenship means participating responsibly and respectfully in digital spaces. Digital identity is information associated with you online. Reputation develops from how others understand your activity.","Social platforms let people share messages, images and ideas. They can support collaboration and learning. Consider audience and context when posting.","Netiquette means polite online behaviour. Respect differing views and avoid humiliating others. Online harassment can harm wellbeing. Seek help from a trusted person or the platform when experiencing harassment."],e:"A class group discusses an assignment respectfully and asks permission before sharing a classmate's photo.",q:[
+["What is digital citizenship?","Responsible digital participation","Owning every social platform","Computer memory","Printed identity card","Digital citizenship concerns responsible participation."],
+["What is netiquette?","Polite online behaviour","Spreadsheet formula","Computer generation","Storage unit","Netiquette is courtesy in online communication."],
+["Which message is respectful?","Could you explain your point?","Your idea is stupid","Everyone should mock you","I will embarrass you","Respectful discussion invites explanation."],
+["What is digital identity?","Information associated with a person online","Only a notebook","CPU component","Cable type","Digital identity includes information associated with a person online."]],w:["Explain digital citizenship, identity and reputation.","Give three examples of good netiquette in a class group."]},
+{n:19,t:"Ethics in the Use of ICT",s:["Intellectual property includes creations such as writing, pictures and inventions. Copyright gives creators rights over certain uses of work, subject to applicable law and exceptions.","Plagiarism means presenting another person's words or ideas as your own. Cite sources, use quotation marks for exact wording and explain ideas in your own words.","Misinformation is false or misleading information. Before sharing a claim, check its source, date and supporting evidence. Compare it with reliable sources."],e:"A zoology student cites the research article behind a species description and writes the explanation in her own words.",q:[
+["What is plagiarism?","Presenting another person's work as your own","Citing a source","Writing your own explanation","Checking a date","Plagiarism misrepresents authorship."],
+["What accompanies an exact quotation?","Quotation marks and a citation","Only a new title","No attribution","Random image","Exact wording needs clear attribution."],
+["What should you do before sharing a claim?","Check its source and evidence","Share immediately","Ignore the date","Remove the author's name","Checking evidence helps assess a claim."],
+["Which is intellectual property?","Original photograph","Empty desk","Blank sheet","Chair leg","A photograph can be protected creative work."]],w:["Explain copyright and plagiarism using an academic example.","Describe how to assess a doubtful online claim before sharing it."]}
+];
+// Extra practice is generated from each chapter's lesson without adding
+// duplicate questions to the chapter data.
+chapters.forEach(c=>{
+ c.q.push(
+  [`Which statement best summarizes Chapter ${c.n}: ${c.t}?`,c.s[0],c.s[1]||"It has no connection to ICT.",c.s[2]||"It describes unrelated hardware.",c.s[3]||"It is only about entertainment.",`The lesson states: ${c.s[0]}`],
+  [`Which would be a useful review task for Chapter ${c.n}?`,`Explain the chapter's key idea with an example`,`Memorize unrelated names`,`Ignore the lesson`,`Guess every answer`,`Applying the key idea to an example checks understanding.`]
+ );
+ c.w.push(`In two sentences, explain the main idea of Chapter ${c.n}: ${c.t}, and give one example.`);
+});
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let state={learned:{},writing:{},quizzes:{},mock:null};
+try{const s=JSON.parse(localStorage.getItem("ictStudioDesktop_v1")||"{}");for(const k of Object.keys(state))if(s[k])state[k]=s[k]}catch(e){}
+let view="home",current=0;
+function save(){try{localStorage.setItem("ictStudioDesktop_v1",JSON.stringify(state))}catch(e){}progress()}
+function progress(){const n=chapters.filter(c=>state.learned[c.n]).length;$("progress").textContent=n+" / "+chapters.length+" chapters learned";$("bar").style.width=100*n/chapters.length+"%"}
+function nav(){const term=$("search").value.toLowerCase();$("nav").innerHTML=
+  `<button class="nav ${view==="home"?"active":""}" data-act="home">⌂ Study home</button>`+
+  chapters.map((c,i)=>({c,i})).filter(({c})=>(c.n+" "+c.t).toLowerCase().includes(term)).map(({c,i})=>
+    `<button class="nav ${view==="topic"&&current===i?"active":""}" data-act="topic" data-i="${i}">${c.n}. ${esc(c.t)} ${state.learned[c.n]?"✓":""}</button>`).join("")+
+  '<button class="nav" data-act="mock">✎ Mock paper</button>';progress()}
+function go(v,i=0){view=v;current=i;nav();if(v==="home")home();if(v==="topic")topic(i);if(v==="quiz")quiz(i);if(v==="write")writing(i);if(v==="mock")mock();window.scrollTo(0,0)}
+function home(){$("main").innerHTML=`<div class="eyebrow">Your study companion</div><h2>Learn ICT one chapter at a time.</h2>
+<p class="muted">Start with the basics. Read a short lesson, practise questions and use feedback to decide what to review next.</p>
+<div class="row"><button class="btn" data-act="topic" data-i="0">Start chapter 1</button><button class="btn alt" data-act="mock">Try a mock paper</button></div>
+<div class="call"><b>Study routine</b><p>Read the lesson and zoology example. Try the four MCQs without looking. Write an answer in your own words and request Gemini feedback.</p></div>
+<p class="muted">${chapters.length} guided chapters · ${chapters.reduce((n,c)=>n+c.q.length,0)} MCQs · ${chapters.reduce((n,c)=>n+c.w.length,0)} written questions</p>
+<p><small>Lessons and answer keys work offline. Gemini feedback needs an API key added via the API Key button. Chapter 13 is excluded.</small></p>
+<h3>Study path</h3><div class="grid">${chapters.map((c,i)=>`<button class="tile" data-act="topic" data-i="${i}"><small>Chapter ${c.n} ${state.learned[c.n]?"· Learned ✓":""}</small><b>${esc(c.t)}</b><small>${c.q.length} MCQs · ${c.w.length} written questions</small></button>`).join("")}</div>`}
+const diagramMap={
+1:`flowchart LR
+ A[Input: animal data] --> B[Processing: calculations]
+ B --> C[Output: result]
+ C --> D[Storage: save record]`,
+2:`flowchart LR
+ A[Raw observations] --> B[Organize and process]
+ B --> C[Meaningful information]`,
+3:`flowchart LR
+ I[Input device] --> P[Computer]
+ P --> O[Output device]`,
+4:`flowchart TD
+ A[Working memory: RAM] --- B[CPU]
+ C[Secondary storage: SSD/HDD] --- B`,
+5:`flowchart LR
+ A[Fetch] --> B[Decode] --> C[Execute]`,
+6:`flowchart TD
+ A[Computer types] --> B[Digital]
+ A --> C[Analog]
+ A --> D[Hybrid]
+ B --> E[General or special purpose]`,
+7:`mindmap
+ root((ICT applications))
+  Education
+  Health
+  Business
+  Government
+  Manufacturing`,
+8:`flowchart TD
+ A[Software] --> B[System software]
+ A --> C[Application software]
+ B --> D[Operating system]
+ B --> E[Drivers]
+ C --> F[Word processor]`,
+9:`flowchart TD
+ A[Operating system] --> B[Process management]
+ A --> C[Memory management]
+ A --> D[File management]
+ A --> E[Device management]`,
+10:`flowchart TD
+ D[Devices] --> S[Switch]
+ S --> R[Router]
+ R --> N[Other networks]
+ D --> S`,
+11:`erDiagram
+ ANIMALS ||--o{ OBSERVATIONS : has
+ ANIMALS { string AnimalID PK string Species }
+ OBSERVATIONS { string ObservationID PK string AnimalID FK string Result }`,
+12:`flowchart LR
+ A[Internet] --> B[World Wide Web]
+ B --> C[Browser]
+ C --> D[Web page]
+ A --> E[Email]`,
+14:`flowchart LR
+ A[Decimal] <-->|Place values| B[Binary]
+ B <-->|Groups of 3| C[Octal]
+ B <-->|Groups of 4| D[Hexadecimal]`,
+15:`mindmap
+ root((ICT components))
+  Hardware
+  Software
+  Data
+  Networks
+  People
+  Emerging AI/IoT/Cloud`,
+16:`flowchart LR
+ A[Word processor] --> D[ICT productivity]
+ B[Spreadsheet] --> D
+ C[Presentation] --> D
+ E[Cloud storage] --> D`,
+17:`mindmap
+ root((ICT in daily life))
+  Education
+  Health
+  Payments
+  Shopping
+  Communication`,
+18:`flowchart TD
+ A[Digital participation] --> B[Respect]
+ A --> C[Privacy]
+ A --> D[Digital identity]
+ A --> E[Positive reputation]`,
+19:`flowchart TD
+ A[Use ICT ethically] --> B[Cite sources]
+ A --> C[Respect copyright]
+ A --> D[Check claims]
+ A --> E[Protect privacy]`
+};
+function diagramFor(c){
+ const source=diagramMap[c.n]||`flowchart LR
+ A[Learn idea] --> B[Use example]
+ B --> C[Practice]`;
+ return `<section class="card"><div class="eyebrow">Visual guide</div><div class="topic-diagram"><pre class="mermaid">${source}</pre><div class="diagram-fallback">Concept flow: ${esc(c.s[0])}</div></div><small>Diagram syntax powered by <a href="https://github.com/mermaid-js/mermaid" target="_blank" rel="noopener noreferrer">Mermaid (GitHub, MIT)</a>. Internet access is needed to render this source.</small></section>`;
+}
+async function renderTopicDiagram(){
+ if(!window.mermaid){
+  document.querySelectorAll(".topic-diagram").forEach(el=>{
+   el.querySelector(".mermaid").style.display="none";
+   el.querySelector(".diagram-fallback").style.display="block";
+  });
+  return;
+ }
+ try{
+  mermaid.initialize({startOnLoad:false,securityLevel:"strict",theme:"base",themeVariables:{primaryColor:"#e4f3e9",primaryTextColor:"#20352e",primaryBorderColor:"#176b55",lineColor:"#52685f"}});
+  await mermaid.run({nodes:[...document.querySelectorAll(".topic-diagram .mermaid")]});
+ }catch(e){
+  document.querySelectorAll(".topic-diagram").forEach(el=>{
+   el.querySelector(".mermaid").style.display="none";
+   el.querySelector(".diagram-fallback").style.display="block";
+  });
+ }
+}
+function topic(i){const c=chapters[i];$("main").innerHTML=`<div class="eyebrow">Chapter ${c.n} · Friendly guided lesson</div><h2>${esc(c.t)}</h2>
+<section class="call"><b>By the end of this chapter, you should be able to</b><ul><li>Explain the key idea in your own words.</li><li>Recognise a real or zoology example.</li><li>Answer the chapter practice questions confidently.</li></ul></section>
+<div class="row"><button class="btn" data-act="quiz" data-i="${i}">Practice MCQs</button><button class="btn alt" data-act="write" data-i="${i}">Written practice</button></div>
+${diagramFor(c)}
+${c.s.map((s,j)=>`<section class="card"><div class="eyebrow">Step ${j+1}</div><p>${esc(s)}</p></section>`).join("")}
+<details open><summary>Quick recap</summary><p>${esc(c.s.join(" "))}</p></details>
+<details><summary>Key words</summary><p>${esc(c.t)} · ${esc(c.s.join(" ").split(".").slice(0,3).join(". "))}</p></details>
+<div class="call"><b>Zoology connection</b><p>${esc(c.e)}</p></div>
+<div class="foot"><button class="btn alt" data-act="learn" data-i="${i}">${state.learned[c.n]?"✓ Learned · Undo":"Mark chapter learned"}</button>
+${i<chapters.length-1?`<button class="btn" data-act="topic" data-i="${i+1}">Next chapter →</button>`:""}</div>`;
+renderTopicDiagram()}
+function options(q,seed){const a=q.slice(1,5).map((t,i)=>({t,ok:i===0}));let x=seed+31;for(let j=3;j>0;j--){x=(x*1664525+1013904223)>>>0;let k=x%(j+1);[a[j],a[k]]=[a[k],a[j]]}return a}
+function renderQuiz(key,items,title,i,isMock){
+ const a=state.quizzes[key]||{answers:{},graded:false};
+ const score=items.filter((it,j)=>options(it.q,it.seed)[a.answers[j]]?.ok).length;
+ $("main").innerHTML=`<div class="eyebrow">${isMock?"Mock paper":"Chapter practice"}</div><h2>${esc(title)}</h2><p class="muted">Choose one answer for each question, then submit.</p>
+ ${a.graded?`<div class="call"><b>Score ${score} / ${items.length}</b><p>Review the explanations, then try again.</p></div>`:""}
+ ${items.map((it,j)=>`<section class="question"><h3>${j+1}. ${esc(it.q[0])}</h3>
+ ${options(it.q,it.seed).map((o,k)=>`<label class="option"><input type="radio" name="q${j}" data-q="${j}" value="${k}" ${a.answers[j]===k?"checked":""} ${a.graded?"disabled":""}> ${esc(o.t)}</label>`).join("")}
+ ${a.graded?`<div class="feedback">${options(it.q,it.seed)[a.answers[j]]?.ok?"Correct":"Answer: "+esc(it.q[1])}. ${esc(it.q[5])}</div>`:""}</section>`).join("")}
+ <div class="row">${a.graded?`<button class="btn" data-act="retry" data-key="${key}">Try again</button><button class="btn alt" data-act="aiquiz" data-key="${key}">Ask Gemini to analyze</button>`:
+ `<button class="btn" data-act="grade" data-key="${key}" data-count="${items.length}">Submit answers</button>`}</div>
+ <div id="quizMsg" role="status"></div><div id="aiQuiz" class="feedback" hidden></div>
+ <div class="foot"><button class="btn alt" data-act="${isMock?"home":"topic"}" data-i="${i}">← ${isMock?"Home":"Lesson"}</button>
+ ${isMock?'<button class="btn alt" data-act="newmock">Generate another paper</button>':`<button class="btn alt" data-act="write" data-i="${i}">Written practice →</button>`}</div>`;
+}
+function quiz(i){const c=chapters[i];renderQuiz("chapter_"+c.n,c.q.map((q,j)=>({q,seed:c.n*100+j})),c.t,i,false)}
+function writing(i){const c=chapters[i];$("main").innerHTML=`<div class="eyebrow">Chapter ${c.n} · Written practice</div><h2>${esc(c.t)}</h2><p class="muted">Write in your own words. Your draft saves automatically.</p>
+${c.w.map((p,j)=>`<section class="question"><h3>${j+1}. ${esc(p)}</h3><label for="w${j}">Your answer</label><textarea id="w${j}" data-write="${c.n}_${j}">${esc(state.writing[c.n+"_"+j]||"")}</textarea>
+<button class="btn alt" data-act="aiwrite" data-i="${i}" data-j="${j}">Get Gemini feedback</button><div class="feedback" id="aiWrite${j}" hidden></div>
+<details><summary>Review lesson points</summary><ul>${c.s.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></details></section>`).join("")}
+<div class="foot"><button class="btn alt" data-act="topic" data-i="${i}">← Lesson</button><button class="btn alt" data-act="quiz" data-i="${i}">Practice MCQs</button></div>`}
+function mockItems(){if(!Array.isArray(state.mock)||state.mock.length!==chapters.length||!state.mock.every((x,i)=>Number.isInteger(x)&&x>=0&&x<chapters[i].q.length)){state.mock=chapters.map(c=>Math.floor(Math.random()*c.q.length));save()}
+return chapters.map((c,i)=>({q:c.q[state.mock[i]],seed:c.n*100+state.mock[i]}))}
+function mock(){renderQuiz("mock",mockItems(),"Mixed ICT practice paper",0,true)}
+function refresh(){if(view==="mock")mock();else quiz(current)}
+async function gemini(prompt,el){
+ el.hidden=false;
+ const keys=allApiKeys();
+ if(!keys.length){
+    el.textContent="No Gemini API key set. Click the API Key button at the top right, paste your key (starts with AIza...), and save.";
+    return;
+ }
+ el.textContent="Getting feedback…";
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
+ try{
+  let response=null,lastStatus=null,lastMessage="";
+  requestLoop:
+  for(const key of keys){
+   for(const model of PREFERRED_MODELS){
+    try{
+     response=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:350,temperature:0.2}}),signal:controller.signal});
+     if(response.ok)break requestLoop;
+     lastStatus=response.status;
+     try{lastMessage=(await response.json())?.error?.message||""}catch(e){}
+     if(response.status===404||response.status===405||response.status===400)continue;
+     if(response.status===429)continue;
+     if(response.status===401||response.status===403)break;
+    }catch(e){
+     if(e.name==="AbortError")throw e;
+     if(e instanceof TypeError)throw new Error("Could not reach Gemini. Check internet access and that the page is allowed to make browser requests.");
+     throw e;
+    }
+   }
+  }
+  if(!response?.ok){
+   if(lastStatus===429)throw new Error("Gemini quota or rate limit reached. Try again later.");
+   if(lastStatus===401||lastStatus===403)throw new Error("API key rejected: "+(lastMessage||"API key not valid. Make sure you pasted a key starting with AIza... and set Application restrictions to None or allow this site."));
+   if(lastStatus===404||lastStatus===405||lastStatus===400)throw new Error("No compatible Gemini Flash model is available for these keys. "+(lastMessage||""));
+   throw new Error(lastMessage?"Gemini request failed: "+lastMessage:"Gemini request failed. Please try again later.");
+  }
+  const data=await response.json(),text=(data.candidates?.[0]?.content?.parts||[]).filter(p=>p&&p.text&&!p.thought).map(p=>p.text).join("\n").trim();
+  el.textContent=text||"Gemini returned no feedback. Please try again.";
+ }catch(e){el.textContent=e.name==="AbortError"?"Request timed out. Please try again.":e instanceof TypeError?"Could not reach Gemini. Check your internet connection.":e.message}
+ finally{clearTimeout(timer)}
+}
+function aiWrite(i,j){const c=chapters[i],answer=(state.writing[c.n+"_"+j]||"").trim(),el=$("aiWrite"+j);el.hidden=false;
+if(!answer){el.textContent="Write an answer first.";return}
+gemini(`Answer only the question below. Use simple English and a maximum of 120 words. Do not add introductions, headings, praise, or unrelated advice. If useful, give 1 short feedback sentence and 1 suggested answer. Stay strictly on the asked topic.\nLesson: ${c.t}\nLesson facts: ${c.s.join(" ")}\nQuestion: ${c.w[j]}\nStudent answer: ${answer.slice(0,3000)}`,el)}
+function aiQuiz(key){const a=state.quizzes[key],items=key==="mock"?mockItems():chapters[current].q.map((q,j)=>({q,seed:chapters[current].n*100+j}));
+const details=items.map((it,j)=>({question:it.q[0],selected:options(it.q,it.seed)[a.answers[j]]?.t,correct:it.q[1],explanation:it.q[5]}));
+gemini("Answer only about the quiz results below. Maximum 150 words. Explain only incorrect answers and give one final revision tip; do not praise or add unrelated material.\n"+JSON.stringify(details),$("aiQuiz"))}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;
+const act=b.dataset.act,i=Number(b.dataset.i||0),key=b.dataset.key;
+if(["home","topic","quiz","write","mock"].includes(act)){go(act,i);return}
+if(act==="learn"){const n=chapters[i].n;state.learned[n]=!state.learned[n];save();go("topic",i);return}
+if(act==="retry"){state.quizzes[key]={answers:{},graded:false};save();refresh();window.scrollTo(0,0);return}
+if(act==="grade"){const a=state.quizzes[key]||{answers:{},graded:false};if(Array.from({length:Number(b.dataset.count)},(_,j)=>a.answers[j]).some(v=>!Number.isInteger(v))){$("quizMsg").textContent="Choose an answer for every question first.";return}
+a.graded=true;state.quizzes[key]=a;save();refresh();window.scrollTo(0,0);return}
+if(act==="aiwrite"){aiWrite(i,Number(b.dataset.j));return}
+if(act==="aiquiz"){aiQuiz(key);return}
+if(act==="newmock"){state.mock=null;delete state.quizzes.mock;save();go("mock")}
+});
+document.addEventListener("change",e=>{const t=e.target;if(!t.matches("[data-q]"))return;
+const key=view==="mock"?"mock":"chapter_"+chapters[current].n;
+const a=state.quizzes[key]||(state.quizzes[key]={answers:{},graded:false});if(!a.graded){a.answers[Number(t.dataset.q)]=Number(t.value);save()}});
+document.addEventListener("input",e=>{if(e.target.matches("[data-write]")){state.writing[e.target.dataset.write]=e.target.value;save()}});
+$("search").addEventListener("input",nav);
+function openKeyDialog(){
+  const d=document.getElementById("keyDialog"), inp=document.getElementById("keyInput");
+  inp.value=getStoredKey();
+  d.showModal();
+  setTimeout(()=>inp.focus(),50);
+}
+function saveKeyFromDialog(){
+  const v=document.getElementById("keyInput").value.trim();
+  if(v && !v.startsWith("AIza")){
+    document.getElementById("keyHint").textContent="That doesn't look like a Gemini API key (should start with AIza...).";
+    return;
+  }
+  setStoredKey(v);
+  updateKeyUI();
+  document.getElementById("keyDialog").close();
+}
+document.getElementById("keyBtn").addEventListener("click",openKeyDialog);
+document.getElementById("keySaveBtn").addEventListener("click",saveKeyFromDialog);
+document.getElementById("keyCancelBtn").addEventListener("click",()=>document.getElementById("keyDialog").close());
+document.getElementById("keyClearBtn").addEventListener("click",()=>{setStoredKey("");document.getElementById("keyInput").value="";updateKeyUI();document.getElementById("keyDialog").close()});
+updateKeyUI();
+go("home");
+</script></body></html>
